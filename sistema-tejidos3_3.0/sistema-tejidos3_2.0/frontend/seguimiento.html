@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Seguimiento de Pedido</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- 🔥 CORREGIDO -->
+    <link rel="stylesheet" href="../assets/css/style.css">
+
+    <style>
+        body {
+            background: #FAF7F2;
+            font-family: 'Segoe UI';
+        }
+
+        .box {
+            max-width: 650px;
+            margin: 60px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 25px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            animation: fadeIn 0.6s ease;
+        }
+
+        .logo {
+            width: 150px;
+            display: block;
+            margin: auto;
+            margin-bottom: 10px;
+        }
+
+        .pasos {
+            display: flex;
+            gap: 8px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .paso {
+            flex: 1;
+            padding: 12px;
+            border-radius: 12px;
+            background: #eee;
+            text-align: center;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        .activo {
+            background: #BFA58A;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .cancelado {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-main {
+            background: #BFA58A;
+            color: white;
+            border: none;
+            border-radius: 15px;
+        }
+
+        .btn-main:hover {
+            background: #8F7760;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="box">
+
+        <!-- 🔥 CORREGIDO -->
+        <img src="../assets/images/logo.png" class="logo">
+
+        <h4 class="text-center">Seguimiento de tu pedido</h4>
+
+        <div id="info"></div>
+
+        <button onclick="cancelar()" class="btn btn-danger w-100 mt-3">
+            Cancelar pedido
+        </button>
+
+        <button onclick="window.location='cliente.html'" class="btn btn-main w-100 mt-2">
+            Salir
+        </button>
+
+    </div>
+
+    <script>
+
+        const get = key => JSON.parse(localStorage.getItem(key));
+        const set = (key, data) => localStorage.setItem(key, JSON.stringify(data));
+
+        let token = localStorage.getItem("tokenActual");
+        let pedidos = get("pedidos") || [];
+
+        if (!token || pedidos.length === 0) {
+            alert("No hay pedido disponible");
+            window.location = "cliente.html";
+        }
+
+        let p = pedidos.find(x => x.token && x.token.toUpperCase() === token.toUpperCase());
+
+        if (!p) {
+            alert("Pedido no encontrado");
+            window.location = "cliente.html";
+        }
+
+        let pasos = ["Pendiente", "Material", "Tejiendo", "Ensamblando", "Terminado"];
+
+        let html = `
+<h5>${p.producto}</h5>
+<p><b>Cliente:</b> ${p.cliente}</p>
+<p><b>Color de hilo:</b> ${p.hilo || "No especificado"}</p>
+<p><b>Cantidad:</b> ${p.cantidad || 1}</p>
+<p><b>Descripción:</b> ${p.descripcion || "Sin descripción"}</p>
+
+<div class="pasos">
+`;
+
+        if (p.estado === "Cancelado") {
+
+            html += `<div class="paso cancelado">CANCELADO</div>`;
+
+        } else {
+
+            pasos.forEach(s => {
+                html += `<div class="paso ${p.estado === s ? 'activo' : ''}">${s}</div>`;
+            });
+
+        }
+
+        html += `</div>`;
+
+        if (p.estado === "Cancelado") {
+            html += `<p class="text-danger mt-3 text-center"><b>Este pedido fue cancelado</b></p>`;
+        }
+
+        document.getElementById("info").innerHTML = html;
+
+        function cancelar() {
+
+            if (!p) {
+                alert("Error en el pedido");
+                return;
+            }
+
+            if (p.estado === "Terminado") {
+                alert("No puedes cancelar un pedido terminado");
+                return;
+            }
+
+            if (p.estado === "Cancelado") {
+                alert("Este pedido ya está cancelado");
+                return;
+            }
+
+            if (confirm("¿Seguro que deseas cancelar el pedido?")) {
+
+                let pedidos = get("pedidos") || [];
+
+                let pedido = pedidos.find(x => x.token === p.token);
+
+                if (pedido) {
+                    pedido.estado = "Cancelado";
+                    set("pedidos", pedidos);
+                }
+
+                alert("Pedido cancelado");
+
+                window.location = "cliente.html";
+            }
+        }
+
+    </script>
+
+</body>
+
+</html>

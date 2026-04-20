@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #FAF7F2;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: 'Segoe UI';
+        }
+
+        .box {
+            background: white;
+            padding: 30px;
+            border-radius: 25px;
+            width: 320px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+        }
+
+        .logo {
+            width: 120px;
+            margin-bottom: 10px;
+        }
+
+        button {
+            border-radius: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="box">
+
+        <img src="../assets-images/logo.png" class="logo">
+
+        <h4>Iniciar Sesión</h4>
+        <p>Admin o Cliente</p>
+
+        <input id="correo" class="form-control mb-2" placeholder="Correo">
+        <input id="pass" type="password" class="form-control mb-2" placeholder="Contraseña">
+
+        <button onclick="login()" class="btn btn-success w-100">Entrar</button>
+
+        <button onclick="window.location='registro.html'" class="btn btn-outline-secondary w-100 mt-2">
+            Registrarse
+        </button>
+
+        <p id="error" class="text-danger mt-2"></p>
+
+    </div>
+
+    <script>
+        function login() {
+
+            let correo = document.getElementById("correo").value.trim();
+            let pass = document.getElementById("pass").value.trim();
+
+            if (!correo || !pass) {
+                document.getElementById("error").innerText = "Completa todos los campos";
+                return;
+            }
+
+            fetch("../backend/login.php", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ correo, pass })
+            })
+                .then(res => res.text())
+                .then(text => {
+
+                    try {
+                        let data = JSON.parse(text);
+
+                        if (data.tipo === "admin") {
+                            localStorage.setItem("adminActivo", "true");
+                            window.location = "admin.html";
+
+                        } else if (data.tipo === "cliente") {
+                            localStorage.setItem("clienteActivo", "true");
+                            localStorage.setItem("nombreCliente", data.nombre);
+                            localStorage.setItem("correoCliente", correo);
+
+                            window.location = "cliente.html";
+                        } else {
+                            document.getElementById("error").innerText = "❌ Datos incorrectos";
+                        }
+
+                    } catch (e) {
+                        console.error("Error:", text);
+                        document.getElementById("error").innerText = "Error en el servidor";
+                    }
+
+                });
+        }
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>NOVA Admin</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- 🔥 CORREGIDO -->
+    <link rel="stylesheet" href="../assets/css/style.css">
+
+    <style>
+        body {
+            background: #FAF7F2;
+            font-family: 'Segoe UI';
+        }
+
+        .sidebar {
+            width: 220px;
+            height: 100vh;
+            position: fixed;
+            background: #BFA58A;
+            padding: 20px;
+            color: white;
+        }
+
+        .sidebar img {
+            width: 60px;
+            display: block;
+            margin: auto;
+        }
+
+        .sidebar h4 {
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .sidebar button {
+            width: 100%;
+            margin-top: 10px;
+            border: none;
+            padding: 10px;
+            border-radius: 15px;
+            background: #A88F76;
+            color: white;
+        }
+
+        .content {
+            margin-left: 240px;
+            padding: 20px;
+        }
+
+        .card-box {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+        }
+
+        .tarjeta {
+            background: #FAF7F2;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            border-left: 5px solid #ccc;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- 🔒 PROTECCIÓN -->
+    <script>
+        if (localStorage.getItem("adminActivo") !== "true") {
+            window.location = "login.html";
+        }
+    </script>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+
+        <!-- 🔥 CORREGIDO -->
+        <img src="../assets/images/logo.png">
+
+        <h4>NOVA</h4>
+
+        <button onclick="mostrar('pedidos')">Pedidos</button>
+        <button onclick="mostrar('inventario')">Inventario</button>
+        <button onclick="mostrar('agenda')">Agenda</button>
+
+        <button onclick="logout()" style="background:#6c757d;margin-top:30px;">
+            Salir
+        </button>
+    </div>
+
+    <div class="content">
+        <div id="pedidos" class="seccion">
+            <div class="card-box">
+                <h4>Tablero de Pedidos</h4>
+                <div class="row">
+                    <div class="col"><h6>Pendiente</h6><div id="pendiente"></div></div>
+                    <div class="col"><h6>Material</h6><div id="material"></div></div>
+                    <div class="col"><h6>Tejiendo</h6><div id="tejiendo"></div></div>
+                    <div class="col"><h6>Ensamblando</h6><div id="ensamblando"></div></div>
+                    <div class="col"><h6>Terminado</h6><div id="terminado"></div></div>
+                    <div class="col"><h6>Cancelado</h6><div id="cancelado"></div></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="inventario" class="seccion" style="display:none;">
+            <div class="card-box">
+                <h4>Inventario</h4>
+                <div id="abuelita"></div>
+                <div id="cheline"></div>
+            </div>
+        </div>
+
+        <div id="agendaLista"></div>
+    </div>
+
+    <script>
+        function logout() {
+            localStorage.removeItem("adminActivo");
+            window.location = "login.html";
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>NOVA</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #FAF7F2;
+            font-family: 'Georgia';
+        }
+
+        .box {
+            max-width: 700px;
+            margin: 40px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 25px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .logo {
+            width: 70px;
+        }
+
+        .btn-main {
+            background: #BFA58A;
+            color: white;
+            border-radius: 20px;
+            border: none;
+        }
+
+        .btn-main:hover {
+            background: #a88d73;
+        }
+
+        #prev {
+            max-width: 100%;
+            display: none;
+            border-radius: 15px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="box">
+
+        <div class="header">
+            <!-- 🔥 CORREGIDO -->
+            <img src="../assets/images/logo.png" class="logo">
+            <h3>NOVA</h3>
+            <p style="font-size:13px;color:#888;">Nuevo pedido</p>
+        </div>
+
+        <input id="cliente" class="form-control mb-2" placeholder="Nombre">
+        <input id="correo" class="form-control mb-2" placeholder="Correo">
+
+        <select id="tipo" class="form-control mb-2">
+            <option>Amigurumi</option>
+            <option>Llavero</option>
+            <option>Ropa</option>
+            <option>Accesorio</option>
+            <option>Bolsa</option>
+        </select>
+
+        <textarea id="desc" class="form-control mb-2" placeholder="Descripción"></textarea>
+
+        <select id="hilo" class="form-control mb-2"></select>
+
+        <input id="cantidad" type="number" class="form-control mb-2" value="1" min="1">
+
+        <input type="file" id="img" class="form-control mb-2" onchange="preview()">
+        <img id="prev">
+        <label>Fecha de entrega</label>
+        <input type="date" id="fechaEntrega" class="form-control mb-2">
+        
+        <button onclick="crear()" class="btn btn-main w-100">Generar pedido</button>
+
+        <div id="res" class="alert alert-success d-none mt-3 text-center"></div>
+
+        <button onclick="window.location='index.html'" class="btn btn-outline-dark w-100 mt-2">Salir</button>
+
+    </div>
+
+    <script>
+
+        function cargarHilos() {
+            let inv = JSON.parse(localStorage.getItem("inventario")) || ["Rosa", "Blanco", "Azul"];
+            let sel = document.getElementById("hilo");
+
+            sel.innerHTML = "";
+
+            inv.forEach(h => {
+                let o = document.createElement("option");
+                o.text = h;
+                sel.add(o);
+            });
+        }
+        cargarHilos();
+
+        document.getElementById("fechaEntrega").min = new Date().toISOString().split("T")[0];
+
+        function preview() {
+            let f = document.getElementById("img").files[0];
+            if (!f) return;
+
+            let r = new FileReader();
+            r.onload = e => {
+                let img = document.getElementById("prev");
+                img.src = e.target.result;
+                img.style.display = "block";
+            };
+            r.readAsDataURL(f);
+        }
+
+        function crear() {
+
+            let cliente = document.getElementById("cliente").value;
+            let correo = document.getElementById("correo").value;
+            let descripcion = document.getElementById("desc").value;
+            let cantidad = document.getElementById("cantidad").value;
+            let producto = document.getElementById("tipo").value;
+            let hilo = document.getElementById("hilo").value;
+            let fecha = document.getElementById("fechaEntrega").value;
+
+            if (!cliente || !correo || !descripcion || !fecha) {
+                alert("Completa todos los campos");
+                return;
+            }
+
+            // 🔥 CORREGIDO AQUÍ
+            fetch("../backend/guardar_pedido.php", {
+                method: "POST",
+                headers: {"Content-Type":"application/json"},
+                body: JSON.stringify({
+                    cliente,
+                    correo,
+                    producto,
+                    descripcion,
+                    cantidad,
+                    hilo,
+                    fecha
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+
+                if(data.ok){
+                    document.getElementById("res").classList.remove("d-none");
+                    document.getElementById("res").innerHTML = "Pedido creado ✅ Código: " + data.token;
+                }else{
+                    alert("Error al guardar");
+                }
+
+            });
+        }
+
+    </script>
+
+</body>
+
+</html>
